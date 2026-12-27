@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Awesome Startup Funding · Himanshu Kumar</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;max-width:1220px;margin:auto;padding:3vw 5vw;color:#123a30;background:#f7f5ec}a{color:inherit;text-underline-offset:4px}header,.bar,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header,footer,small,label{font:600 12px/1.6 monospace;letter-spacing:.04em}header{border-bottom:1px solid #163b3530;padding:15px 0}h1{font:normal clamp(48px,7.7vw,98px)/.96 Georgia,serif;letter-spacing:-.066em;margin:44px 0 20px}i{color:#bc4623}p{max-width:64ch}form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#143f35;color:#fff9e8;padding:22px;border-radius:18px;margin:34px 0 16px}label{min-width:0}select,button{font:600 14px system-ui;border-radius:8px;border:none;color:inherit;padding:11px;cursor:pointer;min-height:44px}select{display:block;width:100%;background:#fffdf7;color:#123a30;margin-top:6px}button{background:#e5e9d9}button[aria-pressed=true]{background:#f9b677;color:#432407}section{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,305px),1fr));gap:14px;margin:18px 0 30px}article{background:#fffdf8;border:1px solid #143f3525;padding:22px;border-radius:14px;display:flex;flex-direction:column}h2{font:normal 30px/1.05 Georgia,serif;letter-spacing:-.045em;margin:26px 0 0}article p{font-size:15px;color:#45615a;margin:14px 0 24px}small{color:#aa411e}article a{margin-top:auto;font-weight:650}footer{padding:24px 0;border-top:1px solid #163b3530}.bar div{display:flex;gap:6px}article button{font-size:12px;padding:8px}button:hover{filter:brightness(.95)}@media(max-width:780px){form{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:8px}select{font-size:13px;padding:6px}h1{margin-top:28px}}@media(max-width:420px){form{grid-template-columns:1fr}}
+</style>
+<header>HK / FOUNDER RESOURCES<a href="https://codewithimanshu.github.io/codewithimanshu/">Build Room ↗</a></header>
+<h1>Awesome Startup<br><i>Funding.</i></h1>
+<p>Pay for servers, fund research or find a first investor. Build a shortlist, then check the official requirements before applying.</p>
+<form id="filters"></form>
+<div class="bar"><strong id="count" role="status"></strong><div><button id="saved" aria-pressed="false">Shortlist · 0</button><button id="reset">Clear filters</button><button id="export">Export</button></div></div>
+<section id="cards" aria-label="Funding options"></section>
+<p>Filters are research starting points. “Multi-region” includes programs with local restrictions. Stage labels suggest when to investigate. Check current calls, deadlines, terms and locations directly. Cloud credits cover eligible services only. Shortlists last until reload.</p>
+<footer><a href="https://github.com/codewithimanshu">Himanshu Kumar ↗</a>Sources checked 28 Dec 2026</footer>
+<script>
+const data=[
+['Y Combinator','Idea|Early','Multi-region','Startup','Investment','Founders can apply from anywhere. Check the in-person batch requirements and the current investment agreement.','https://www.ycombinator.com/faq'],
+['UNICEF Venture Fund','Early','Emerging economies','Impact','Equity-free','Building open-source technology for children? Check your country, technical focus and the active call.','https://www.unicef.org/innovation/venturefund'],
+['Cloudflare for Startups','Idea|Early','Multi-region','Startup','Cloud credits','Estimate eligible network and compute costs. Check the tier for your funding history and when unused credits expire.','https://www.cloudflare.com/startups/'],
+['EIC Accelerator','Early|Scale','Europe','Innovation','Grant|Investment','For ambitious innovations ready for commercialization. Review technology readiness, eligible countries and the grant or equity route.','https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en'],
+['Find a grant','Idea|Early|Scale','UK','Varies by call','Grant','Search UK government opportunities. Read the applicant rules and permitted uses on the individual grant page.','https://www.find-government-grants.service.gov.uk/'],
+['Start Up Loans','Idea|Early','UK','UK resident','Loan','UK residents aged 18+ starting a UK business or trading for up to 60 months can check the full criteria. Review personal repayment obligations.','https://www.startuploans.co.uk/about-the-loan/am-i-eligible'],
+['Grants.gov','Idea|Early|Scale','US','Varies by call','Grant','Search federal funding notices for eligible organizations. Check permitted applicant types before preparing a proposal.','https://www.grants.gov/'],
+['Techstars','Early','Multi-region','Startup','Investment','Compare accelerator cohorts by sector and city. Look for relevant mentors and review investment terms before committing.','https://www.techstars.com/accelerators'],
+['Cartier Women’s Initiative','Early|Scale','Multi-region','Impact','Award','Women-owned and women-run businesses can compare award categories. Prepare evidence of social or environmental outcomes.','https://www.cartierwomensinitiative.com/'],
+['Africa’s Business Heroes','Early|Scale','Africa','Founder','Award','African entrepreneurs can check the competition rules, business history requirements and current application cycle.','https://africabusinessheroes.org/'],
+['Google for Startups Cloud','Early|Scale','Multi-region','Startup','Cloud credits','Check the funding stage, startup age and past cloud credits for your tier. Budget for costs after credits run out.','https://cloud.google.com/startup'],
+['Tony Elumelu Foundation','Idea|Early','Africa','Founder','Entrepreneurship','Review the entrepreneurship programme and follow the official application route for your location and business stage.','https://www.tonyelumelufoundation.org/']
+]
+const $=s=>document.getElementById(s),selected=new Set()
+let only=false
+const fields=['Stage','Region','Eligibility','Support'].map((label,i)=>{
+ const options=[...new Set(data.flatMap(row=>row[i+1].split('|')))]
+ const wrap=document.createElement('label')
+ wrap.textContent=label
+ const s=document.createElement('select')
+ s.add(new Option('All',''))
+ options.forEach(x=>s.add(new Option(x,x)))
+ s.onchange=render
+ wrap.append(s);$('filters').append(wrap);return s
+})
+function matches(row,filters){return filters.every((f,i)=>!f||row[i+1].split('|').includes(f))}
+function render(){
+ const visible=data.filter(row=>(!only||selected.has(row))&&matches(row,fields.map(s=>s.value)))
+ $('count').textContent=visible.length+' of '+data.length+' options'
+ $('saved').textContent='Shortlist · '+selected.size
+ $('saved').setAttribute('aria-pressed',only)
+ $('export').textContent=selected.size?'Export saved':'Export results'
+ $('export').disabled=!selected.size&&!visible.length
+ $('cards').innerHTML=visible.length?'':'No matches. Clear filters or exit your shortlist.'
+ visible.forEach(row=>{
+ const [name,stage,region,who,type,info,url]=row
+ const a=document.createElement('article')
+ a.innerHTML='<div class="bar"><small>'+type.replace('|',' / ')+'</small><button aria-label="Save '+name+'" aria-pressed="'+selected.has(row)+'">'+(selected.has(row)?'Saved ✓':'+ Save')+'</button></div><h2>'+name+'</h2><p><b>'+region+' · '+stage.replaceAll('|',' / ')+'</b><br>'+info+'</p><a href="'+url+'" target="_blank" rel="noopener">Official requirements ↗</a>'
+ a.querySelector('button').onclick=()=>{if(selected.has(row))selected.delete(row);else selected.add(row);render()}
+ $('cards').append(a)
+ })
+ $('export').onclick=()=>{
+ const list=selected.size?[...selected]:visible
+ const link=document.createElement('a')
+ link.download='funding-shortlist.txt'
+ link.href=URL.createObjectURL(new Blob([list.map(row=>row.join('\n')).join('\n\n')],{type:'text/plain'}))
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+ }
+}
+$('saved').onclick=()=>{only=!only;render()}
+$('reset').onclick=()=>{fields.forEach(el=>el.value='');only=false;render()}
+render()
+</script></html>
